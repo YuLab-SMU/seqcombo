@@ -36,6 +36,7 @@ jobs:
         with:
           extra-packages: |
             github::YuLab-SMU/yulab.utils
+            github::YuLab-SMU/ggtangle
           needs: vignettes
 
       - name: Build vignette site
