@@ -1,6 +1,6 @@
 Package: seqcombo
 Title: Visualize Viral Genetic Reassortment and Genotypes
-Version: 1.37.0
+Version: 1.37.1
 Authors@R: person("Guangchuang", "Yu", email = "guangchuangyu@gmail.com", role = c("aut", "cre"))
 Description: Provides ggplot2-based tools for visualizing viral genetic
     reassortment. Virus genotypes are drawn as capsules whose bands are gene
