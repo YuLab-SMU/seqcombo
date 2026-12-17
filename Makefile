@@ -1,7 +1,7 @@
 PKGNAME := $(shell sed -n "s/Package: *\([^ ]*\)/\1/p" DESCRIPTION)
 PKGVERS := $(shell sed -n "s/Version: *\([^ ]*\)/\1/p" DESCRIPTION)
 PKGSRC  := $(shell basename `pwd`)
-BIOCVER := RELEASE_3_23
+BIOCVER := RELEASE_3_24
 QUARTO_CACHE := $(shell pwd)/.quarto-cache
 QUARTO_LIB := $(shell pwd)/.quarto-lib
 QUARTO_R_LIBS := $(shell Rscript -e 'cat(paste(c(normalizePath(".quarto-lib", winslash = "/", mustWork = FALSE), .libPaths()), collapse = .Platform$$path.sep))')

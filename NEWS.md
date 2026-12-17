@@ -1,4 +1,4 @@
-# seqcombo 1.35.2
+# seqcombo 1.37.0
 
 + rebuild the plotting stack on **ggtangle**: `as_seqcombo_graph()` and `virus_metrics()` create the igraph and the glyph geometry, `geom_virus()` draws every capsule, band and label as one ggplot2 layer, and `geom_reassortment_edge()` draws the flows; `geom_virus_edge()`, `geom_virus_curve()` and `geom_virus_path()` are the low-level link geoms (2026-12-03, Thu)
 + add `seqcombo()`, a one-call constructor for a long virus-segment table or a wide genotype table, and `build_virus_info_from_wide()` (2026-12-04, Fri)
@@ -12,15 +12,16 @@
 + use `label_size`/`label_colour` for virus labels (`t_size`/`t_color` still work with a warning), accept both colour spellings, and make `theme_seqcombo()` the default theme (2026-12-17, Thu)
 + add `print()`/`summary()` methods for `seqcombo_data`, `plot_flow_reports()` for group or unresolved conclusions, and `long`/`genotype` teaching data; fix the mislabelled viruses in the `long` data and reject invalid segment colours early (2026-12-16, Wed)
 + rename `theme_seqcombo_pub()` to `theme_seqcombo()` (old name kept as a deprecated alias), and require R >= 4.1.0 and ggtangle (>= 0.1.6.001) (2026-12-03, Thu)
-
-# seqcombo 1.35.1
-
 + add `seqcombo_data` helpers, `autoplot()`, `check_seqcombo_data()`, `example_seqcombo_data()` and `theme_seqcombo_pub()` (2026-08-26, Wed)
 + add `build_virus_info()`/`build_flow_info()` and the long-format builders, map link aesthetics from `flow_info`, add curved links, segment labels inside the glyphs, `build_segment_caption()`, `layout_timeline()` and `facet_by` (2026-08-25, Tue)
 + add the curated host palette `seqcombo_host_palette()`, `apply_seqcombo_palette()` and `scale_seqcombo_host()` (2026-08-27, Thu)
 + spread viruses that share a coordinate in `set_layout()`/`layout_timeline()` and carry facet variables into the link and label layers (2026-08-28, Fri)
 + validate `flow_info` ids and empty `segment_color` entries, and replace deprecated `aes_()` with `aes()` (2026-08-26, Wed)
 + extend `example_seqcombo_data()` with `long` and `genotype` teaching data (2026-08-27, Thu)
+
+# seqcombo 1.36.0
+
++ Bioconductor RELEASE_3_24 (2026-11-25, Wed)
 
 # seqcombo 1.34.0
 
