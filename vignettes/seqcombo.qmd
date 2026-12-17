@@ -55,10 +55,11 @@ pandemic.
 ![](figures/srep25549-f2.jpg)
 
 A diagram showed above (Figure 2 of `doi:10.1038/srep25549`) is widely used to
-illustrate the reassortment events. While such diagrams are mostly manually draw and
-edit without software tool to automatically generate. Here, I implemented the
-`hybrid_plot` function for producing publication quality figure of
-reassortment events.
+illustrate the reassortment events. Such diagrams are mostly drawn and edited
+by hand, without a tool to generate them. seqcombo produces these figures from
+tables of virus segments and reassortment events, with `autoplot()` as the
+high-level entry point and `geom_virus()` / `geom_reassortment_edge()` as the
+layers to customise.
 
 
 # Quick start: two tables to one figure
@@ -120,8 +121,7 @@ explicitly, which is the route to take when you want another layout, an edge
 label or an edge style that `autoplot()` does not expose:
 
 ```{r fig.width=8, fig.height=6}
-g <- as_seqcombo_graph(workflow_data) |>
-    virus_metrics()
+g <- as_seqcombo_graph(workflow_data)
 
 ggplot(g, layout = ggtangle::layout_xy) +
     geom_virus(aes(colour = sampling_host, fill = sampling_host)) +
@@ -132,9 +132,11 @@ ggplot(g, layout = ggtangle::layout_xy) +
 
 `as_seqcombo_graph()` carries every column of the two tables as a vertex or
 edge attribute. Any `igraph` or `ggtangle` layout can therefore be used by
-passing it to `ggplot()`, and `virus_metrics()` records the glyph radii and
-label anchors that `geom_virus()` and `geom_reassortment_edge()` share, so
-the links stop on the capsule and the labels sit outside it.
+passing it to `ggplot()`. When the coordinates are present it also records the
+glyph radii and label anchors that `geom_virus()` and
+`geom_reassortment_edge()` share, so the links stop on the capsule and the
+labels sit outside it; call `virus_metrics(asp = )` afterwards to change the
+glyph stretch.
 
 
 # The data model
@@ -325,12 +327,12 @@ hybrid_plot(virus_info, flow_strength,
 
 At the layer level, `geom_reassortment_edge()` draws the same links: it wraps
 `ggtangle::geom_edge()` with the seqcombo link geoms, which trim while the
-panel is drawn, so arrowheads end on the capsule. The graph must pass through
-`virus_metrics()` first. Edge labels come from `ggtangle::geom_edge_text()`:
+panel is drawn, so arrowheads end on the capsule. The graph needs the metrics
+from `virus_metrics()`, which `as_seqcombo_graph()` attaches when the
+coordinates are present. Edge labels come from `ggtangle::geom_edge_text()`:
 
 ```{r fig.width=9, fig.height=7}
-g <- as_seqcombo_graph(as_seqcombo_data(virus_info, flow_strength)) |>
-    virus_metrics()
+g <- as_seqcombo_graph(as_seqcombo_data(virus_info, flow_strength))
 
 ggplot(g, layout = ggtangle::layout_xy) +
     geom_virus(aes(colour = Host, fill = Host)) +
@@ -556,8 +558,8 @@ autoplot(long_demo,
     annotation_custom(key, xmin = 1997, xmax = 2001, ymin = 1.2, ymax = 2.6)
 ```
 
-The automatic placement is skipped for faceted plots; add the grob manually in
-that case.
+For faceted plots the key stays on the right; `segment_legend()` still returns
+the grob if you want to place it manually.
 
 # Show relationships at the resolution you supply
 
@@ -655,7 +657,10 @@ ggplot() +
 ```
 
 New code should prefer `aes()` together with `autoplot()` or the graph/layer
-interface; the old syntax is kept for existing scripts.
+interface; the old syntax is kept for existing scripts. The virus-label
+arguments are `label_size` / `label_colour` (the old `t_size` / `t_color`
+still work with a warning), and both `colour` and `color` spellings are
+accepted for the colour arguments.
 
 # Emoji labels
 

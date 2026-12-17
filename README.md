@@ -4,6 +4,10 @@ Visualize user-supplied segment data and relationships. Omit the relationship
 table to show genotypes alone. Links display supplied annotations; the package
 does not detect reassortment events.
 
+Viruses are drawn as round capsules whose bands are gene segments; links are
+trimmed to the capsule, labels carry a halo and move away from the panel edge
+or another virus, and `theme_seqcombo()` is the default theme.
+
 ## :writing_hand: Authors
 
 Guangchuang YU <https://yulab-smu.top>
@@ -121,7 +125,7 @@ virus_info <- build_virus_info(
     ),
     Host = c("Avian", "Human", rep("Swine", 4), "Human"),
     label = c("Avian", "Human\nH3N2", "Classic\nswine\nH1N1", "Eurasian swine",
-              "North American swine\n triple reassrotant H3N2",
+              "North American swine\n triple reassortant H3N2",
               "North American swine\n triple reassortant H1N2", "2009 Human H1N1"),
     label_position = c("left", "left", "left", "below", "below", "upper", "below"),
     virus_size = c(rep(1, 3), 2, 1, 1, 1.5)
@@ -158,8 +162,7 @@ The same figure can be built from the graph and the two layers, which is the
 route to take when you need another layout or edge style:
 
 ```r
-g <- as_seqcombo_graph(seqcombo_data) |>
-    virus_metrics()
+g <- as_seqcombo_graph(seqcombo_data)
 
 ggplot(g, layout = ggtangle::layout_xy) +
     geom_virus(aes(colour = host, fill = host)) +
@@ -178,7 +181,7 @@ positions. When the data carries a `segment_origin` column,
 ## Documentation
 
 The package ships with a Quarto vignette, rendered at
-<https://yulab-smu.top.io/seqcombo/>:
+<https://yulab-smu.top/seqcombo/>:
 
 - [Reassortment](https://yulab-smu.top/seqcombo/) - a full tour of
   `hybrid_plot()`, the table-based time-course workflow, and the available

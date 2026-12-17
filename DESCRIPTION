@@ -1,8 +1,13 @@
 Package: seqcombo
-Title: Visualization of Viral Genetic Reassortment
+Title: Visualize Viral Genetic Reassortment and Genotypes
 Version: 1.35.2
 Authors@R: person("Guangchuang", "Yu", email = "guangchuangyu@gmail.com", role = c("aut", "cre"))
-Description: Provides ggplot2-based tools for visualizing viral genetic reassortment, including genotype diagrams, reassortment flows, and layout utilities for segment-level plots.
+Description: Provides ggplot2-based tools for visualizing viral genetic
+    reassortment. Virus genotypes are drawn as capsules whose bands are gene
+    segments, reassortment events are shown as directed links, and helpers
+    arrange the viruses on a timeline or any igraph layout. Plot data can be
+    built from long-format segment tables or wide genotype tables, and a
+    segment-origin colour key is included.
 Depends:
     R (>= 4.1.0)
 Imports:
