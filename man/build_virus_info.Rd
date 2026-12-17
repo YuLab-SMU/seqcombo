@@ -8,6 +8,7 @@ build_virus_info(
   id,
   segment_color,
   segment_name = NULL,
+  segment_origin = NULL,
   x = NULL,
   y = NULL,
   virus_size = NULL,
@@ -23,6 +24,9 @@ build_virus_info(
 
 \item{segment_name}{optional list-column of segment names, one entry per virus}
 
+\item{segment_origin}{optional list-column of segment-origin labels (host,
+lineage, ...), one entry per segment; used by the segment legend}
+
 \item{x, y}{optional x/y coordinates}
 
 \item{virus_size}{optional relative virus sizes}
@@ -30,7 +34,7 @@ build_virus_info(
 \item{label}{optional text labels}
 
 \item{label_position}{optional label positions; one of `left`, `right`,
-`below`, `upper`, or `none`}
+`below`, `upper`, or `none`; defaults to `below` when `label` is given}
 
 \item{...}{additional columns to attach to the returned data frame}
 }

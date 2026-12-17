@@ -90,7 +90,7 @@ apply_seqcombo_palette <- function(x, levels = NULL) {
 ##' @return a list of ggplot2 scales that can be added to a plot
 ##' @examples
 ##' data <- example_seqcombo_data()
-##' autoplot(data, v_color = ~Host, v_fill = ~Host) +
+##' ggplot2::autoplot(data, v_color = ~Host, v_fill = ~Host) +
 ##'     scale_seqcombo_host()
 ##' @author Guangchuang Yu
 ##' @export

@@ -2,7 +2,6 @@
 % Please edit documentation in R/seqcombo-package.R
 \docType{package}
 \name{seqcombo-package}
-\alias{seqcombo}
 \alias{seqcombo-package}
 \title{seqcombo: Visualization of Viral Genetic Reassortment}
 \description{

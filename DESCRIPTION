@@ -1,20 +1,23 @@
 Package: seqcombo
 Title: Visualization of Viral Genetic Reassortment
-Version: 1.35.1
+Version: 1.35.2
 Authors@R: person("Guangchuang", "Yu", email = "guangchuangyu@gmail.com", role = c("aut", "cre"))
 Description: Provides ggplot2-based tools for visualizing viral genetic reassortment, including genotype diagrams, reassortment flows, and layout utilities for segment-level plots.
 Depends:
-    R (>= 3.4.0)
+    R (>= 4.1.0)
 Imports:
-    ggplot2,
+    ggtangle (>= 0.1.7),
+    ggplot2 (>= 3.5.0),
     grDevices,
     grid,
     igraph,
     rlang,
+    shadowtext,
     utils,
     yulab.utils
 Suggests:
     emojifont,
+    pwalign,
     knitr,
     quarto,
     rmarkdown,
@@ -28,5 +31,5 @@ License: Artistic-2.0
 Encoding: UTF-8
 BugReports: https://github.com/YuLab-SMU/seqcombo/issues
 biocViews: Alignment, Software, Visualization
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.1
 Config/testthat/edition: 3

@@ -18,7 +18,8 @@ set_layout(
 
 \item{flow_info}{flow information}
 
-\item{layout}{layout method}
+\item{layout}{a layout function or a layout name accepted by
+[ggtangle::graph_layout()] (`"nicely"`, `"with_fr"`, `"circular"`, ...)}
 
 \item{preserve_x}{whether to preserve existing x coordinates and only update y}
 

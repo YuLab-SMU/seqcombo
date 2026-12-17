@@ -15,7 +15,8 @@ build_virus_info_from_long(
   label = NULL,
   label_position = NULL,
   keep = NULL,
-  segment_order = NULL
+  segment_order = NULL,
+  segment_origin = NULL
 )
 }
 \arguments{
@@ -38,6 +39,9 @@ build_virus_info_from_long(
 \item{keep}{optional character vector of additional per-virus columns to keep}
 
 \item{segment_order}{optional vector specifying segment order}
+
+\item{segment_origin}{optional column name holding the origin label of each
+segment (host, lineage, ...); used by the segment legend}
 }
 \value{
 a `virus_info` data frame

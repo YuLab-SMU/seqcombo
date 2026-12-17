@@ -1,121 +1,62 @@
-test_that("generate_elbow_flow_data carries metadata columns", {
-    flow_data <- data.frame(
-        x = c(0, 0), xend = c(10, 10),
-        y = c(0, 5), yend = c(5, 0),
-        alpha = c(0.2, 0.8), linewidth = c(1, 3),
+test_that("expand_elbow keeps metadata and one path per edge", {
+    data <- data.frame(
+        x = c(0, 0), y = c(0, 5),
+        x2 = c(10, 10), y2 = c(5, 0),
+        support = c(0.2, 0.8),
         stringsAsFactors = FALSE
     )
-    segs <- seqcombo:::generate_elbow_flow_data(flow_data, link_elbow_position = 0.5)
+    path <- seqcombo:::expand_elbow(data, bend = 0.5)
 
-    for (part in c("lead", "middle", "tail")) {
-        expect_true(all(c("alpha", "linewidth") %in% colnames(segs[[part]])))
-        expect_equal(nrow(segs[[part]]), 2)
-    }
-    expect_equal(segs$lead$alpha, c(0.2, 0.8))
-    expect_equal(segs$middle$y, c(0, 5))
-    expect_equal(segs$middle$yend, c(5, 0))
-    expect_equal(segs$tail$xend, c(10, 10))
+    expect_equal(nrow(path), 8)
+    expect_equal(length(unique(path$.edge_id)), 2)
+    expect_equal(path$support, rep(c(0.2, 0.8), each = 4))
+    ## the middle points are inline and the final point is the target
+    expect_equal(path$x[2], path$x[3])
+    expect_equal(path$y[1], path$y[2])
+    expect_equal(path$y[3], path$y[4])
+    expect_equal(path$x2, rep(c(10, 10), each = 4))
 })
 
-test_that("generate_elbow_flow_data staggers shared elbow positions", {
-    flow_data <- data.frame(
-        x = rep(0, 4), xend = rep(10, 4),
-        y = 1:4, yend = 1:4
+test_that("expand_elbow staggers a shared bend position", {
+    data <- data.frame(
+        x = rep(0, 4), y = 1:4,
+        x2 = rep(10, 4), y2 = 5:8
     )
-    segs <- seqcombo:::generate_elbow_flow_data(
-        flow_data,
-        link_elbow_position = 0.5,
-        elbow_spread = 0.08
-    )
-    xmid <- segs$middle$x
+    path <- seqcombo:::expand_elbow(data, bend = 0.5)
+    xmid <- path$x[c(2, 6, 10, 14)]
     expect_equal(length(unique(xmid)), 4)
     expect_true(all(xmid > 0 & xmid < 10))
     expect_equal(mean(xmid), 5)
-    expect_equal(segs$lead$xend, xmid)
-    expect_equal(segs$tail$x, xmid)
-
-    ## explicit per-flow positions are honoured as-is
-    segs2 <- seqcombo:::generate_elbow_flow_data(
-        flow_data,
-        link_elbow_position = c(0.2, 0.4, 0.6, 0.8)
-    )
-    expect_equal(segs2$middle$x, c(2, 4, 6, 8))
-
-    ## staggered positions are clamped inside (0, 1)
-    segs3 <- seqcombo:::generate_elbow_flow_data(
-        flow_data,
-        link_elbow_position = 0.05,
-        elbow_spread = 0.05
-    )
-    expect_lte(segs3$middle$x[1], 1e-6)
-    segs4 <- seqcombo:::generate_elbow_flow_data(
-        flow_data,
-        link_elbow_position = 0.95,
-        elbow_spread = 0.05
-    )
-    expect_gte(segs4$middle$x[4], 10 - 1e-6)
-
-    expect_error(
-        seqcombo:::generate_elbow_flow_data(flow_data, link_elbow_position = 1.5),
-        "'link_elbow_position' must be numeric values between 0 and 1"
-    )
-    expect_error(
-        seqcombo:::generate_elbow_flow_data(flow_data, link_elbow_position = c(0.5, 0.5)),
-        "length of 'link_elbow_position' must be 1 or the number of flows"
-    )
 })
 
-test_that("generate_label_data carries facet metadata and drops list columns", {
-    virus_info <- data.frame(
-        id = c("A", "B", "C"),
-        x = c(0, 10, 20), y = c(0, 0, 0),
-        label = c("virus A", "virus B", "virus C"),
-        label_position = c("upper", "upper", "none"),
-        Lineage = c("Europe", "NorthAmerica", "Asia"),
-        segment_color = I(list(c("red"), c("blue"), c("green"))),
-        stringsAsFactors = FALSE
+test_that("expand_elbow uses two points for axis-aligned edges", {
+    vertical <- seqcombo:::expand_elbow(
+        data.frame(x = 0, y = 1, x2 = 0, y2 = 0),
+        bend = 0.5
     )
-    hex_data <- list(
-        A = data.frame(x = c(-1, 1), y = c(-1, 1)),
-        B = data.frame(x = c(9, 11), y = c(-1, 1)),
-        C = data.frame(x = c(19, 21), y = c(-1, 1))
+    expect_equal(nrow(vertical), 2)
+    expect_equal(vertical$x[1], vertical$x[2])
+    expect_lt(vertical$y[2], vertical$y[1])
+
+    horizontal <- seqcombo:::expand_elbow(
+        data.frame(x = 0, y = 0, x2 = 1, y2 = 0),
+        bend = 0.5
     )
-
-    ld <- seqcombo:::generate_label_data(virus_info, hex_data)
-
-    expect_equal(ld$label, c("virus A", "virus B"))
-    expect_true("Lineage" %in% colnames(ld))
-    expect_equal(ld$Lineage, c("Europe", "NorthAmerica"))
-    ## list columns (e.g. segment_color) are not carried over
-    expect_false("segment_color" %in% colnames(ld))
-    ## viruses without label are filtered out
-    expect_false("virus C" %in% ld$label)
+    expect_equal(nrow(horizontal), 2)
+    expect_equal(horizontal$y[1], horizontal$y[2])
 })
 
-test_that("prepare_facet_flow_info duplicates flows crossing facets", {
-    virus_info <- data.frame(
-        id = c("A", "B", "C"),
-        Lineage = c("EU", "EU", "NA"),
-        stringsAsFactors = FALSE
-    )
-    flow_info <- build_flow_info(from = c("A", "B"), to = c("B", "C"))
+test_that("seqcombo_edge_layer trims and draws all styles", {
+    data <- example_seqcombo_data("basic")
+    g <- as_seqcombo_graph(data)
+    g <- virus_metrics(g)
 
-    out <- seqcombo:::prepare_facet_flow_info(virus_info, flow_info, "Lineage")
-
-    expect_equal(nrow(out), 3)
-    expect_equal(out$Lineage[out$from == "A"], "EU")
-    expect_equal(sort(out$Lineage[out$from == "B"]), c("EU", "NA"))
-
-    ## flows already carrying the facet column are untouched
-    flow_info$Lineage <- "EU"
-    expect_equal(
-        seqcombo:::prepare_facet_flow_info(virus_info, flow_info, "Lineage"),
-        flow_info
-    )
-
-    ## unknown facet columns are rejected
-    expect_error(
-        seqcombo:::prepare_facet_flow_info(virus_info, flow_info, "host"),
-        "facet column 'host' not available"
-    )
+    for (style in c("segment", "curve", "elbow")) {
+        layer <- seqcombo:::seqcombo_edge_layer(
+            g, data$flow_info, style = style
+        )
+        expect_true(length(layer) >= 1L)
+        p <- ggplot2::ggplot() + layer
+        expect_true(inherits(p, "ggplot"))
+    }
 })

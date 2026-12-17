@@ -24,7 +24,7 @@ calls.
 }
 \examples{
 data <- example_seqcombo_data()
-autoplot(data, v_color = ~Host, v_fill = ~Host) +
+ggplot2::autoplot(data, v_color = ~Host, v_fill = ~Host) +
     scale_seqcombo_host()
 }
 \author{

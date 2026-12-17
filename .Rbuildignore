@@ -7,3 +7,5 @@ Makefile
 ^\.site($|/)
 ^vignettes/.*_files$
 ^vignettes/.*\.html$
+^Rplots\.pdf$
+^vignettes/figure$

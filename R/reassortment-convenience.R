@@ -39,6 +39,7 @@ check_seqcombo_data <- function(x, flow_info = NULL, require_coordinates = TRUE)
     validate_virus_info(data$virus_info, require_coordinates = require_coordinates)
     validate_segment_color(data$virus_info)
     validate_segment_name(data$virus_info)
+    validate_segment_origin(data$virus_info)
     if (!is.null(data$flow_info)) {
         validate_flow_info(data$flow_info, data$virus_info$id)
     }
@@ -167,10 +168,18 @@ example_seqcombo_data <- function(type = c("basic", "timeline", "long", "genotyp
     virus_info <- build_virus_info_from_long(
         segment_df,
         id = "id", segment = "segment", color = "color",
-        x = "sample_time", keep = "sampling_host"
+        x = "sample_time", keep = "sampling_host",
+        segment_origin = "origin_host"
     )
-    virus_info$label <- c("Avian reservoir", "Eurasian swine H1N1",
-                          "Triple reassortant swine", "Pandemic H1N1")
+    ## match on the id: build_virus_info_from_long() is free to order the rows
+    ## however it likes, and assigning by position silently mislabelled viruses
+    label_by_id <- c(
+        avian_1996 = "Avian reservoir",
+        swine_eurasian_2002 = "Eurasian swine H1N1",
+        swine_triple_2008 = "Triple reassortant swine",
+        pandemic_h1n1_2009 = "Pandemic H1N1"
+    )
+    virus_info$label <- unname(label_by_id[as.character(virus_info$id)])
     virus_info$label_position <- "left"
     flow_info <- build_flow_info_from_long(flow_df, weight = "support")
     virus_info <- layout_timeline(virus_info, flow_info, time_col = "x")
@@ -223,15 +232,77 @@ example_seqcombo_data <- function(type = c("basic", "timeline", "long", "genotyp
 autoplot.seqcombo_data <- function(object, ...) {
     check_seqcombo_data(object, require_coordinates = TRUE)
 
-    if (is.null(object$flow_info)) {
-        return(ggplot2::ggplot() + geom_genotype(object$virus_info, ...))
+    reports <- attr(object$flow_info, "reports", exact = TRUE)
+    if (!is.null(reports) && any(reports$level != "individual")) {
+        if (...length()) warning("Genotype plot options do not apply to the report view.", call. = FALSE)
+        return(plot_flow_reports(reports))
+    }
+    if (is.null(object$flow_info) || nrow(object$flow_info) == 0L) {
+        args <- list(...)
+        legend_args <- args[intersect(
+            names(args),
+            c("segment_legend", "segment_legend_title", "segment_legend_position")
+        )]
+        args <- args[setdiff(names(args), names(legend_args))]
+        theme <- args$theme %||% theme_seqcombo()
+        args$theme <- NULL
+        p <- ggplot2::ggplot() +
+            do.call(geom_genotype, c(list(object$virus_info), args))
+        if (!is.null(theme)) p <- p + theme
+        if (isTRUE(legend_args$segment_legend)) {
+            p <- do.call(add_segment_origin_guide,
+                         c(list(p, object$virus_info),
+                           legend_args[setdiff(names(legend_args), "segment_legend")]))
+        }
+        return(p)
     }
 
     hybrid_plot(object$virus_info, object$flow_info, ...)
 }
 
 
-##' Publication-oriented theme for seqcombo figures
+##' @export
+print.seqcombo_data <- function(x, ...) {
+    virus_info <- x$virus_info
+    flow_info <- x$flow_info
+    cat(sprintf(
+        "seqcombo data: %d virus%s",
+        nrow(virus_info), if (nrow(virus_info) == 1L) "" else "es"
+    ))
+    if (!is.null(flow_info)) {
+        cat(sprintf(
+            ", %d flow%s",
+            nrow(flow_info), if (nrow(flow_info) == 1L) "" else "s"
+        ))
+    }
+    cat("\n")
+    if ("segment_color" %in% colnames(virus_info)) {
+        n_segment <- unique(lengths(virus_info$segment_color))
+        cat("segments per virus: ", paste(n_segment, collapse = ", "), "\n", sep = "")
+    }
+    invisible(x)
+}
+
+
+##' @export
+summary.seqcombo_data <- function(object, ...) {
+    virus_info <- object$virus_info
+    flow_info <- object$flow_info
+    list(
+        viruses = nrow(virus_info),
+        flows = if (is.null(flow_info)) 0L else nrow(flow_info),
+        segments = if ("segment_color" %in% colnames(virus_info)) {
+            unique(lengths(virus_info$segment_color))
+        } else {
+            integer()
+        },
+        virus_columns = colnames(virus_info),
+        flow_columns = if (is.null(flow_info)) character() else colnames(flow_info)
+    )
+}
+
+
+##' Theme for seqcombo figures
 ##'
 ##' A compact ggplot2 theme tuned for reassortment diagrams.
 ##'
@@ -240,7 +311,7 @@ autoplot.seqcombo_data <- function(object, ...) {
 ##' @return a ggplot2 theme object
 ##' @export
 ##' @author Guangchuang Yu
-theme_seqcombo_pub <- function(base_size = 11, base_family = "sans") {
+theme_seqcombo <- function(base_size = 11, base_family = "sans") {
     ggplot2::theme_minimal(base_size = base_size, base_family = base_family) +
         ggplot2::theme(
             panel.grid.minor = ggplot2::element_blank(),
@@ -253,6 +324,15 @@ theme_seqcombo_pub <- function(base_size = 11, base_family = "sans") {
             plot.title = ggplot2::element_text(face = "bold"),
             plot.caption = ggplot2::element_text(hjust = 0)
         )
+}
+
+
+##' @rdname theme_seqcombo
+##' @export
+##' @note Deprecated; use `theme_seqcombo()` instead.
+theme_seqcombo_pub <- function(base_size = 11, base_family = "sans") {
+    .Deprecated("theme_seqcombo")
+    theme_seqcombo(base_size = base_size, base_family = base_family)
 }
 
 

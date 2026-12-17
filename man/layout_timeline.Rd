@@ -10,7 +10,8 @@ layout_timeline(
   time_col = "x",
   axis = c("x", "y"),
   decreasing = FALSE,
-  spread = TRUE
+  spread = TRUE,
+  asp = 1
 )
 }
 \arguments{
@@ -24,8 +25,11 @@ layout_timeline(
 
 \item{decreasing}{whether to reverse the automatically computed axis}
 
-\item{spread}{whether to evenly spread viruses sharing the same time point
-along the other axis}
+\item{spread}{whether to spread viruses sharing the same time point along
+the other axis, leaving room for the capsules so they do not overlap}
+
+\item{asp}{vertical stretch of the glyph, as passed to `hybrid_plot()`; the
+spread follows the capsule only when it knows the stretch}
 }
 \value{
 updated `virus_info`

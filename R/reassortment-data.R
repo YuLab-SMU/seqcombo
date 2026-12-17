@@ -5,21 +5,25 @@
 ##' @param id unique virus identifiers
 ##' @param segment_color a list-column of segment colors, one entry per virus
 ##' @param segment_name optional list-column of segment names, one entry per virus
+##' @param segment_origin optional list-column of segment-origin labels (host,
+##'   lineage, ...), one entry per segment; used by the segment legend
 ##' @param x,y optional x/y coordinates
 ##' @param virus_size optional relative virus sizes
 ##' @param label optional text labels
 ##' @param label_position optional label positions; one of `left`, `right`,
-##'   `below`, `upper`, or `none`
+##'   `below`, `upper`, or `none`; defaults to `below` when `label` is given
 ##' @param ... additional columns to attach to the returned data frame
 ##' @return a `virus_info` data frame
 ##' @export
 ##' @author Guangchuang Yu
-build_virus_info <- function(id, segment_color, segment_name = NULL, x = NULL, y = NULL,
+build_virus_info <- function(id, segment_color, segment_name = NULL,
+                             segment_origin = NULL, x = NULL, y = NULL,
                              virus_size = NULL, label = NULL,
                              label_position = NULL, ...) {
     n <- length(id)
     segment_color <- normalize_segment_color(segment_color, n)
     segment_name <- normalize_segment_name(segment_name, n)
+    segment_origin <- normalize_segment_origin(segment_origin, segment_color)
 
     virus_info <- data.frame(
         id = id,
@@ -32,9 +36,17 @@ build_virus_info <- function(id, segment_color, segment_name = NULL, x = NULL, y
     if (!is.null(segment_name)) {
         virus_info$segment_name <- I(segment_name)
     }
+    if (!is.null(segment_origin)) {
+        virus_info$segment_origin <- I(segment_origin)
+    }
 
     if (!is.null(label) || !is.null(label_position)) {
         virus_info$label <- normalize_optional_column(label, n, NA_character_, "label")
+        ## a label without a position is drawn below the capsule, as the
+        ## one-call constructor does, instead of being silently hidden
+        if (is.null(label_position) && !is.null(label)) {
+            label_position <- "below"
+        }
         virus_info$label_position <- normalize_label_position(label_position, n)
     }
 
@@ -48,6 +60,7 @@ build_virus_info <- function(id, segment_color, segment_name = NULL, x = NULL, y
     validate_virus_info(virus_info, require_coordinates = FALSE)
     validate_segment_color(virus_info)
     validate_segment_name(virus_info)
+    validate_segment_origin(virus_info)
     virus_info
 }
 
@@ -146,6 +159,8 @@ build_flow_info_from_long <- function(data, from = "from", to = "to",
 ##' @param label_position optional column name for label positions
 ##' @param keep optional character vector of additional per-virus columns to keep
 ##' @param segment_order optional vector specifying segment order
+##' @param segment_origin optional column name holding the origin label of each
+##'   segment (host, lineage, ...); used by the segment legend
 ##' @return a `virus_info` data frame
 ##' @export
 ##' @author Guangchuang Yu
@@ -153,7 +168,8 @@ build_virus_info_from_long <- function(data, id = "id", segment = "segment",
                                        color = "color", x = NULL, y = NULL,
                                        virus_size = NULL, label = NULL,
                                        label_position = NULL, keep = NULL,
-                                       segment_order = NULL) {
+                                       segment_order = NULL,
+                                       segment_origin = NULL) {
     require_columns(data, c(id, segment, color))
 
     if (is.null(segment_order)) {
@@ -165,8 +181,16 @@ build_virus_info_from_long <- function(data, id = "id", segment = "segment",
         stop("all segment values must be present in 'segment_order'...")
     }
 
-    data <- data[order(data[[id]], order_index), , drop = FALSE]
-    split_data <- split(data, data[[id]], drop = TRUE)
+    ## keep the order in which the viruses appear: sorting the ids here made
+    ## every positional assignment downstream (labels included) wrong
+    id_levels <- unique(as.character(data[[id]]))
+    data <- data[order(match(as.character(data[[id]]), id_levels), order_index), ,
+                 drop = FALSE]
+    split_data <- split(
+        data,
+        factor(as.character(data[[id]]), levels = id_levels),
+        drop = TRUE
+    )
 
     segment_color <- lapply(split_data, function(d) d[[color]])
     segment_name <- lapply(split_data, function(d) as.character(d[[segment]]))
@@ -196,10 +220,17 @@ build_virus_info_from_long <- function(data, id = "id", segment = "segment",
         }
     }
 
+    origin <- NULL
+    if (!is.null(segment_origin)) {
+        require_columns(data, segment_origin)
+        origin <- lapply(split_data, function(d) as.character(d[[segment_origin]]))
+    }
+
     args <- list(
         id = per_virus$id,
         segment_color = segment_color,
         segment_name = segment_name,
+        segment_origin = origin,
         x = per_virus$x,
         y = per_virus$y,
         virus_size = per_virus$virus_size,
@@ -255,6 +286,43 @@ normalize_segment_color <- function(segment_color, n) {
     }
 
     lapply(segment_color, as.character)
+}
+
+
+normalize_segment_origin <- function(segment_origin, segment_color) {
+    if (is.null(segment_origin)) {
+        return(NULL)
+    }
+    n <- length(segment_color)
+
+    if (!is.list(segment_origin)) {
+        if (length(segment_origin) == n) {
+            segment_origin <- as.list(segment_origin)
+        } else if (length(segment_origin) == 1L) {
+            segment_origin <- rep(list(segment_origin), n)
+        } else {
+            stop("'segment_origin' must be a list with one entry per virus...",
+                 call. = FALSE)
+        }
+    }
+
+    if (length(segment_origin) != n) {
+        stop("'segment_origin' must be a list with one entry per virus...",
+             call. = FALSE)
+    }
+
+    lapply(seq_len(n), function(i) {
+        value <- as.character(segment_origin[[i]])
+        n_segment <- length(segment_color[[i]])
+        if (length(value) == 1L && n_segment > 1L) {
+            value <- rep(value, n_segment)
+        }
+        if (length(value) != n_segment) {
+            stop("each 'segment_origin' entry must have one value per segment...",
+                 call. = FALSE)
+        }
+        value
+    })
 }
 
 

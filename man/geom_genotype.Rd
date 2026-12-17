@@ -6,32 +6,44 @@
 \usage{
 geom_genotype(
   virus_info,
-  v_color = "darkgreen",
+  v_color = NULL,
   v_fill = "steelblue",
   v_shape = "ellipse",
-  l_color = "black",
+  l_color = NULL,
   asp = 1,
   g_height = 0.65,
   g_width = 0.65,
   show_segment_label = FALSE,
   segment_text_size = 2.5,
-  segment_text_color = "black"
+  segment_text_color = NULL,
+  parse = FALSE,
+  t_size = NULL,
+  t_color = NULL,
+  label_halo = "white",
+  label_avoid = TRUE,
+  v_colour = NULL,
+  l_colour = NULL,
+  label_size = NULL,
+  label_colour = NULL,
+  segment_text_colour = NULL
 )
 }
 \arguments{
 \item{virus_info}{virus information}
 
-\item{v_color}{the color of outer boundary of virus; can use expression
-(e.g. `v_color = ~Host`) to color virus by specific variable}
+\item{v_color, v_colour}{colour of the outer boundary of a virus; can use
+expression (e.g. `v_color = ~Host`) to colour a virus by a specific
+variable}
 
-\item{v_fill}{the color to fill viruses; can use expression
+\item{v_fill}{the colour to fill viruses; can use expression
 (e.g. `v_fill = ~Host`) to fill virus by specific variable}
 
 \item{v_shape}{one of `hexagon` or `ellipse`}
 
-\item{l_color}{color of the lines that indicate genetic flow}
+\item{l_color, l_colour}{unused, kept for backward compatibility}
 
-\item{asp}{aspect ratio of the plotting device}
+\item{asp}{vertical stretch of the glyph; `asp > 1` draws a taller
+capsule, `asp < 1` a flatter one}
 
 \item{g_height}{height of regions to plot gene segments relative to the virus}
 
@@ -41,7 +53,19 @@ geom_genotype(
 
 \item{segment_text_size}{size of segment labels}
 
-\item{segment_text_color}{color of segment labels}
+\item{segment_text_color, segment_text_colour}{colour of segment labels}
+
+\item{parse}{whether to parse the labels as plotmath expressions}
+
+\item{t_size, label_size}{size of the virus labels; `t_size` is deprecated}
+
+\item{t_color, label_colour}{colour of the virus labels; `t_color` is
+deprecated}
+
+\item{label_halo}{colour of the halo drawn around each label, or `NA`}
+
+\item{label_avoid}{whether labels may move to another side of the capsule
+to avoid the panel edge, other labels and other capsules}
 }
 \value{
 geom layer
@@ -49,24 +73,15 @@ geom layer
 \description{
 Geom layer of genotype
 }
+\details{
+A genotype-only plot (no reassortment flows). The layer is the same
+[geom_virus()] used by [hybrid_plot()], so all aesthetics and the segment
+legend work identically.
+}
 \examples{
-n <- 8
-virus_info <- build_virus_info(
-    id = 1:7,
-    x = c(rep(1990, 4), rep(2000, 2), 2009),
-    y = c(1, 2, 3, 5, 1.5, 3, 4),
-    segment_color = list(
-        rep("purple", n),
-        rep("red", n),
-        rep("darkgreen", n),
-        rep("lightgreen", n),
-        c("darkgreen", "darkgreen", "red", "darkgreen", "red", "purple", "red", "purple"),
-        c("darkgreen", "darkgreen", "red", "darkgreen", "darkgreen", "purple", "red", "purple"),
-        c("darkgreen", "lightgreen", "lightgreen", "darkgreen",
-          "darkgreen", "purple", "red", "purple")
-    )
-)
-ggplot2::ggplot() + geom_genotype(virus_info)
+data <- example_seqcombo_data("genotype")
+ggplot2::ggplot(data$virus_info, ggplot2::aes(x, y)) +
+    geom_genotype(data$virus_info)
 }
 \author{
 Guangchuang Yu

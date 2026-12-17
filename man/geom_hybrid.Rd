@@ -6,11 +6,11 @@
 \usage{
 geom_hybrid(
   virus_info,
-  flow_info,
-  v_color = "darkgreen",
+  flow_info = NULL,
+  v_color = NULL,
   v_fill = "steelblue",
   v_shape = "ellipse",
-  l_color = "black",
+  l_color = NULL,
   l_alpha = 1,
   l_width = 0.5,
   l_linetype = 1,
@@ -19,30 +19,39 @@ geom_hybrid(
   parse = FALSE,
   g_height = 0.65,
   g_width = 0.65,
-  t_size = 3.88,
-  t_color = "black",
+  t_size = NULL,
+  t_color = NULL,
+  label_halo = "white",
+  label_avoid = TRUE,
   show_segment_label = FALSE,
   segment_text_size = 2.5,
-  segment_text_color = "black",
+  segment_text_color = NULL,
   link_style = "segment",
   link_curvature = 0.15,
-  link_elbow_position = 0.5
+  link_elbow_position = 0.5,
+  v_colour = NULL,
+  l_colour = NULL,
+  label_size = NULL,
+  label_colour = NULL,
+  segment_text_colour = NULL
 )
 }
 \arguments{
 \item{virus_info}{virus information}
 
-\item{flow_info}{flow information}
+\item{flow_info}{flow information, or `NULL` for a genotype-only plot}
 
-\item{v_color}{the color of outer boundary of virus; can use expression
-(e.g. `v_color = ~Host`) to color virus by specific variable}
+\item{v_color, v_colour}{colour of the outer boundary of a virus; can use
+expression (e.g. `v_color = ~Host`) to colour a virus by a specific
+variable; `v_colour` is the ggplot2 spelling of the same argument}
 
-\item{v_fill}{the color to fill viruses; can use expression
+\item{v_fill}{the colour to fill viruses; can use expression
 (e.g. `v_fill = ~Host`) to fill virus by specific variable}
 
 \item{v_shape}{one of `hexagon` or `ellipse`}
 
-\item{l_color}{color of the lines that indicate genetic flow}
+\item{l_color, l_colour}{colour of the lines that indicate genetic flow;
+`l_colour` is the ggplot2 spelling}
 
 \item{l_alpha}{transparency of reassortment links; can use expression}
 
@@ -50,9 +59,11 @@ geom_hybrid(
 
 \item{l_linetype}{line type of reassortment links; can use expression}
 
-\item{facet_by}{optional column in `virus_info` used to facet the plot}
+\item{facet_by}{optional column in `virus_info` used to facet the plot;
+flows are drawn only inside the panel that contains both endpoints}
 
-\item{asp}{aspect ratio of the plotting device}
+\item{asp}{vertical stretch of the glyph; `asp > 1` draws a taller
+capsule, `asp < 1` a flatter one}
 
 \item{parse}{whether parse label, only works if `label` and
 `label_position` exist}
@@ -61,15 +72,22 @@ geom_hybrid(
 
 \item{g_width}{width of gene segment relative to width of the virus}
 
-\item{t_size}{size of text label}
+\item{t_size, label_size}{size of the virus labels; `t_size` is deprecated}
 
-\item{t_color}{color of text label}
+\item{t_color, label_colour}{colour of the virus labels; `t_color` is
+deprecated}
+
+\item{label_halo}{colour of the halo drawn around each label, or `NA`}
+
+\item{label_avoid}{whether labels may move to another side of the capsule
+to avoid the panel edge, other labels and other capsules; `FALSE` keeps
+`label_position` as given}
 
 \item{show_segment_label}{whether to draw segment names inside each virus}
 
 \item{segment_text_size}{size of segment labels}
 
-\item{segment_text_color}{color of segment labels}
+\item{segment_text_color, segment_text_colour}{colour of segment labels}
 
 \item{link_style}{one of `segment`, `curve`, or `elbow`}
 
@@ -79,33 +97,23 @@ geom_hybrid(
 `link_style = "elbow"`}
 }
 \value{
-geom layer
+a list of geom layers
 }
 \description{
 Geom layer for reassortment events
 }
+\details{
+This is the layer-based interface kept for backward compatibility. New
+code should use [hybrid_plot()] or, for full control,
+`ggplot(as_seqcombo_graph(virus_info, flow_info), layout = layout_xy) +
+geom_virus() + geom_reassortment_edge()`. It remains self-contained
+(`ggplot() + geom_hybrid(...)`) and supports the same styles; its links
+are trimmed to the drawn capsule like those of [hybrid_plot()].
+}
 \examples{
-n <- 8
-virus_info <- build_virus_info(
-    id = 1:7,
-    x = c(rep(1990, 4), rep(2000, 2), 2009),
-    y = c(1, 2, 3, 5, 1.5, 3, 4),
-    segment_color = list(
-        rep("purple", n),
-        rep("red", n),
-        rep("darkgreen", n),
-        rep("lightgreen", n),
-        c("darkgreen", "darkgreen", "red", "darkgreen", "red", "purple", "red", "purple"),
-        c("darkgreen", "darkgreen", "red", "darkgreen", "darkgreen", "purple", "red", "purple"),
-        c("darkgreen", "lightgreen", "lightgreen", "darkgreen",
-          "darkgreen", "purple", "red", "purple")
-    )
-)
-flow_info <- build_flow_info(
-    from = c(1, 2, 3, 3, 4, 5, 6),
-    to = c(5, 5, 5, 6, 7, 6, 7)
-)
-ggplot2::ggplot() + geom_hybrid(virus_info, flow_info)
+data <- example_seqcombo_data()
+ggplot2::ggplot() +
+    geom_hybrid(data$virus_info, data$flow_info)
 }
 \author{
 Guangchuang Yu

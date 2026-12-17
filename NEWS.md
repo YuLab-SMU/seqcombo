@@ -1,22 +1,26 @@
+# seqcombo 1.35.2
+
++ rebuild the plotting stack on **ggtangle**: `as_seqcombo_graph()` and `virus_metrics()` create the igraph and the glyph geometry, `geom_virus()` draws every capsule, band and label as one ggplot2 layer, and `geom_reassortment_edge()` draws the flows; `geom_virus_edge()`, `geom_virus_curve()` and `geom_virus_path()` are the low-level link geoms (2026-12-03, Thu)
++ add `seqcombo()`, a one-call constructor for a long virus-segment table or a wide genotype table, and `build_virus_info_from_wide()` (2026-12-04, Fri)
++ draw viruses as round glyphs in panel units, placed through the coordinate transform so they follow `coord_flip()`, reversed and log scales (2026-12-16, Wed)
++ trim links to the capsule while the panel is drawn, so `segment`, `curve` and `elbow` links end on the glyph at any figure size (2026-12-16, Wed)
++ draw labels after the links with a light halo, and move a label when its position would leave the panel, cover another virus or overlap another label (`label_avoid = FALSE` keeps `label_position` fixed) (2026-12-17, Thu)
++ spread viruses that share a sampling time by their own size in `layout_timeline()`, accept any ggtangle/igraph layout name in `set_layout()`, and give isolated viruses coordinates (2026-12-16, Wed)
++ draw the segment-origin key as a regular ggplot2 guide from the same scale as the bands, in an empty corner of the panel when there is one (2026-12-16, Wed)
++ draw a flow only in the facet panel that contains both of its endpoints (2026-12-03, Thu)
++ support `aes()` alongside the `~variable` syntax, `parse = TRUE`/`"emoji"` labels, `facet_by` and mapped link aesthetics for all link styles (2026-12-03, Thu)
++ use `label_size`/`label_colour` for virus labels (`t_size`/`t_color` still work with a warning), accept both colour spellings, and make `theme_seqcombo()` the default theme (2026-12-17, Thu)
++ add `print()`/`summary()` methods for `seqcombo_data`, `plot_flow_reports()` for group or unresolved conclusions, and `long`/`genotype` teaching data; fix the mislabelled viruses in the `long` data and reject invalid segment colours early (2026-12-16, Wed)
++ rename `theme_seqcombo_pub()` to `theme_seqcombo()` (old name kept as a deprecated alias), and require R >= 4.1.0 and ggtangle (>= 0.1.6.001) (2026-12-03, Thu)
+
 # seqcombo 1.35.1
 
-+ fix link aesthetic mappings (`l_width`/`l_alpha`) being ignored with elbow links, and stagger shared elbow positions automatically so their vertical segments no longer overlap
-+ spread viruses sharing the same coordinate into evenly spaced slots via `set_layout(..., spread = TRUE)` (enabled by default in `layout_timeline()`), carry metadata columns (including facet variables) into link and label layers, and duplicate flows that cross facets so they remain visible in each panel
-+ refine vignette examples that suffered from stacked viruses and overlapping links
-+ add a curated host color palette: `seqcombo_host_palette()`, `apply_seqcombo_palette()` for label-to-color mapping, and `scale_seqcombo_host()` as ready-made colour/fill scales
-+ extend `example_seqcombo_data()` with `long` and `genotype` teaching datasets, alongside the existing `basic` and `timeline` variants
-+ improve ggplot2 compatibility by replacing deprecated `aes_()` usage and switching line border sizing to `linewidth`
-+ add validation for `flow_info` ids and empty `segment_color` entries, and preserve existing coordinates for nodes not present in `flow_info`
-+ add `build_virus_info()` and `build_flow_info()` helpers, `set_layout(..., preserve_x / preserve_y)`, and curved reassortment links
-+ add `build_flow_info_from_long()`, segment labels inside virus glyphs, and `build_segment_caption()` for figure annotations
-+ add link aesthetics mapped from `flow_info`, a dedicated `layout_timeline()` helper, and faceting support via `facet_by`
-+ add `seqcombo_data` convenience helpers, `autoplot()`, `check_seqcombo_data()`, `example_seqcombo_data()`, and `theme_seqcombo_pub()` for publication-style workflows
-+ refresh package metadata, including the package title, description, and `BugReports` URL, and add the `rlang` import
-+ migrate the package vignette from `.Rmd` to Quarto `.qmd` and update the vignette build workflow
-+ standardize historical `NEWS.md` entries and fix typos for older releases
-+ replace the legacy `docs/`-based GitHub Pages flow with deployment from a dedicated `gh-pages` branch via GitHub Actions
-+ remove `deploy.sh` and `seqcombo.Rproj`
-+ remove legacy artifacts, including the `outdated/` examples folder, the retired `.travis.yml` config, and unreferenced vignette screenshots
++ add `seqcombo_data` helpers, `autoplot()`, `check_seqcombo_data()`, `example_seqcombo_data()` and `theme_seqcombo_pub()` (2026-08-26, Wed)
++ add `build_virus_info()`/`build_flow_info()` and the long-format builders, map link aesthetics from `flow_info`, add curved links, segment labels inside the glyphs, `build_segment_caption()`, `layout_timeline()` and `facet_by` (2026-08-25, Tue)
++ add the curated host palette `seqcombo_host_palette()`, `apply_seqcombo_palette()` and `scale_seqcombo_host()` (2026-08-27, Thu)
++ spread viruses that share a coordinate in `set_layout()`/`layout_timeline()` and carry facet variables into the link and label layers (2026-08-28, Fri)
++ validate `flow_info` ids and empty `segment_color` entries, and replace deprecated `aes_()` with `aes()` (2026-08-26, Wed)
++ extend `example_seqcombo_data()` with `long` and `genotype` teaching data (2026-08-27, Thu)
 
 # seqcombo 1.34.0
 

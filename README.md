@@ -1,6 +1,8 @@
 # Visualization Tool for Genetic Reassortment
 
-Provides useful functions for visualizing virus reassortment events.
+Visualize user-supplied segment data and relationships. Omit the relationship
+table to show genotypes alone. Links display supplied annotations; the package
+does not detect reassortment events.
 
 ## :writing_hand: Authors
 
@@ -61,8 +63,39 @@ virus_info <- layout_timeline(virus_info, flow_info, time_col = "x")
 
 seqcombo_data <- as_seqcombo_data(virus_info, flow_info)
 
-autoplot(seqcombo_data, v_color = ~host, v_fill = ~host, link_style = "curve")
+autoplot(seqcombo_data,
+         v_color = aes(colour = host), v_fill = aes(fill = host),
+         link_style = "curve")
 ```
+
+## One-call constructor
+
+`seqcombo()` accepts either a long table or a wide genotype table and fills in
+segment names, colours, coordinates and labels:
+
+```r
+data <- seqcombo(
+    segment_df, flow_df,
+    origin = "host",
+    time = "sample_time"
+)
+autoplot(data, link_style = "curve")
+```
+
+A wide table needs the segment columns explicitly:
+
+```r
+wide <- data.frame(
+    virus = c("A", "B", "C"),
+    year = c(1990, 2000, 2009),
+    HA = c("Avian", "Human", "Swine"),
+    NA_seg = c("Avian", "Human", "Human")
+)
+seqcombo(wide, segments = c("HA", "NA_seg"), time = "year")
+```
+
+The lower-level `build_virus_info*()` and `build_flow_info*()` functions remain
+available when every detail has to be controlled.
 
 ## Low-level usage
 
@@ -105,7 +138,7 @@ color <- c(Avian="purple", Human="red", Swine="darkgreen")
 
 hybrid_plot(
     virus_info, flow_info,
-    v_color = ~Host, v_fill = ~Host, asp = 2,
+    v_color = aes(colour = Host), v_fill = aes(fill = Host), asp = 2,
     link_style = "curve"
 ) +
     labs(caption=caption, title=title) +
@@ -121,9 +154,23 @@ hybrid_plot(
           )
 ```
 
+The same figure can be built from the graph and the two layers, which is the
+route to take when you need another layout or edge style:
+
+```r
+g <- as_seqcombo_graph(seqcombo_data) |>
+    virus_metrics()
+
+ggplot(g, layout = ggtangle::layout_xy) +
+    geom_virus(aes(colour = host, fill = host)) +
+    geom_reassortment_edge(style = "curve") +
+    theme_seqcombo()
+```
+
 If you already know the temporal ordering and want to keep it on the x-axis,
 `set_layout(..., preserve_x = TRUE)` can automatically arrange only the y
-positions.
+positions. When the data carries a `segment_origin` column,
+`autoplot(..., segment_legend = TRUE)` adds a colour key for the bands.
 
 
 ![](vignettes/figures/influenza-example.png)
